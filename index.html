@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>2ch風掲示板（書き込み機能付き）</title>
+    <style>
+        /* 文字サイズを全体的に大きく（16px）調整 */
+        body { 
+            font-family: "MS P Gothic", "IPAMonaGothic", sans-serif; 
+            background-color: #efefef; 
+            color: #000; 
+            margin: 0; 
+            padding: 15px; 
+            font-size: 16px; 
+        }
+        .thread-title { 
+            font-size: 24px; 
+            font-weight: bold; 
+            color: #c00; 
+            margin-bottom: 20px; 
+        }
+        .post { 
+            margin-bottom: 15px; 
+            line-height: 1.5; 
+        }
+        .post-header { 
+            color: #008000; 
+            font-weight: bold; 
+        }
+        .post-name { 
+            color: #008000; 
+        }
+        .post-date { 
+            color: #666; 
+            font-size: 14px; 
+        }
+        .post-content { 
+            margin-top: 5px; 
+            margin-left: 20px; 
+            white-space: pre-wrap; /* 改行をそのまま反映 */
+        }
+        
+        /* 投稿フォームのスタイル */
+        .form-box { 
+            background: #f8f8f8; 
+            border: 1px solid #ccc; 
+            padding: 15px; 
+            width: 500px; 
+            margin-top: 30px; 
+            font-size: 16px;
+        }
+        .form-box table { 
+            width: 100%; 
+        }
+        .form-box td { 
+            padding: 5px; 
+        }
+        .form-box input[type="text"], .form-box textarea {
+            width: 100%;
+            font-size: 16px;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+        .form-box input[type="button"] {
+            font-size: 16px;
+            padding: 5px 15px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="thread-title">1 ：2ch風スレッドのタイトルテスト ★</div>
+
+<!-- レスが追加されていくエリア -->
+<div id="thread-container">
+    <div class="post">
+        <span class="post-header">1 ：<span class="post-name">名無しさん＠お腹いっぱい。</span></span> 
+        <span class="post-date">2026/08/01(土) 07:28:00.00 ID:AbCdEfGh0</span>
+        <div class="post-content">2ch形式の掲示板のHTMLサンプルです。<br>文字サイズを大きくし、下のフォームから書き込めるようにしました。</div>
+    </div>
+</div>
+
+<hr>
+
+<!-- 新規投稿フォーム -->
+<div class="form-box">
+    <table>
+        <tr>
+            <td style="width: 70px;">名前:</td>
+            <td><input type="text" id="input-name" value="名無しさん＠お腹いっぱい。"></td>
+        </tr>
+        <tr>
+            <td>E-mail:</td>
+            <td><input type="text" id="input-mail" value="sage"></td>
+        </tr>
+        <tr>
+            <td>内容:</td>
+            <td><textarea id="input-message" rows="4"></textarea></td>
+        </tr>
+        <tr>
+            <td></td>
+            <td><input type="button" value="書き込む" onclick="addPost()"></td>
+        </tr>
+    </table>
+</div>
+
+<script>
+    // 現在のレス数をカウントする変数
+    let postCount = 1;
+
+    function addPost() {
+        const nameInput = document.getElementById('input-name').value || '名無しさん＠お腹いっぱい。';
+        const messageInput = document.getElementById('input-message').value;
+
+        // 本文が空なら書き込まない
+        if (!messageInput.trim()) {
+            alert('本文を入力してください。');
+            return;
+        }
+
+        postCount++;
+
+        // 日時とダミーIDの生成
+        const now = new Date();
+        const dateString = now.getFullYear() + '/' + 
+            String(now.getMonth() + 1).padStart(2, '0') + '/' + 
+            String(now.getDate()).padStart(2, '0') + '(土) ' + 
+            String(now.getHours()).padStart(2, '0') + ':' + 
+            String(now.getMinutes()).padStart(2, '0') + ':' + 
+            String(now.getSeconds()).padStart(2, '0') + '.00';
+        
+        const dummyID = "ID:" + Math.random().toString(36).substring(2, 11).toUpperCase();
+
+        // 新しいレスのHTML要素を作成
+        const threadContainer = document.getElementById('thread-container');
+        const newPost = document.createElement('div');
+        newPost.className = 'post';
+
+        // 2ch特有のリンク風アンカー（>>1など）を置換する簡易処理
+        let escapedMessage = messageInput
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/&gt;&gt;(\d+)/g, '<span style="color: #cc0000; cursor: pointer;">&gt;&gt;$1</span>');
+
+        newPost.innerHTML = `
+            <span class="post-header">${postCount} ：<span class="post-name">${nameInput}</span></span> 
+            <span class="post-date">${dateString} ${dummyID}</span>
+            <div class="post-content">${escapedMessage}</div>
+        `;
+
+        // 画面にレスを追加
+        threadContainer.appendChild(newPost);
+
+        // フォームの入力欄を空にする
+        document.getElementById('input-message').value = '';
+    }
+</script>
+
+</body>
+</html>
